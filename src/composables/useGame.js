@@ -27,17 +27,24 @@ export function useGame() {
   const TRADER_STAY_DAYS = 2
 
   const TRADER_OFFERS = [
-    { id: 'medicine_wood', name: '药品', icon: '💊', give: { medicine: 1 }, need: { wood: 8 }, desc: '治疗伤病' },
-    { id: 'medicine_hide', name: '药品', icon: '💊', give: { medicine: 1 }, need: { hide: 4 }, desc: '治疗伤病' },
-    { id: 'medicine_tools', name: '药品', icon: '💊', give: { medicine: 2 }, need: { tools: 1 }, desc: '治疗伤病' },
-    { id: 'cloth_wood', name: '保暖布料', icon: '🧶', give: { cloth: 1 }, need: { wood: 6 }, desc: '抵御严寒' },
-    { id: 'cloth_hide', name: '保暖布料', icon: '🧶', give: { cloth: 2 }, need: { hide: 3 }, desc: '抵御严寒' },
-    { id: 'cloth_tools', name: '保暖布料', icon: '🧶', give: { cloth: 1 }, need: { tools: 1 }, desc: '抵御严寒' },
-    { id: 'food_wood', name: '食物', icon: '🍖', give: { food: 5 }, need: { wood: 10 }, desc: '补充能量' },
-    { id: 'food_hide', name: '食物', icon: '🍖', give: { food: 3 }, need: { hide: 2 }, desc: '补充能量' },
-    { id: 'tools_wood', name: '工具', icon: '🔪', give: { tools: 1 }, need: { wood: 5 }, desc: '提高狩猎效率' },
-    { id: 'heat_wood', name: '火种', icon: '🔥', give: { heat: 40 }, need: { wood: 5 }, desc: '快速增加热量' },
-    { id: 'heat_hide', name: '火种', icon: '🔥', give: { heat: 60 }, need: { hide: 3 }, desc: '快速增加热量' }
+    { id: 'medicine_wood_1', name: '药品', icon: '💊', give: { medicine: 1 }, need: { wood: 8 }, desc: '治疗伤病' },
+    { id: 'medicine_wood_2', name: '药品', icon: '💊', give: { medicine: 2 }, need: { wood: 15 }, desc: '治疗伤病' },
+    { id: 'medicine_hide_1', name: '药品', icon: '💊', give: { medicine: 1 }, need: { hide: 4 }, desc: '治疗伤病' },
+    { id: 'medicine_hide_2', name: '药品', icon: '💊', give: { medicine: 3 }, need: { hide: 10 }, desc: '治疗伤病' },
+    { id: 'medicine_tools_1', name: '药品', icon: '💊', give: { medicine: 2 }, need: { tools: 1 }, desc: '治疗伤病' },
+    { id: 'medicine_tools_2', name: '药品', icon: '💊', give: { medicine: 5 }, need: { tools: 2 }, desc: '治疗伤病' },
+    { id: 'medicine_mix_1', name: '药品', icon: '💊', give: { medicine: 1 }, need: { wood: 4, hide: 2 }, desc: '治疗伤病' },
+    { id: 'medicine_mix_2', name: '药品', icon: '💊', give: { medicine: 2 }, need: { wood: 6, tools: 1 }, desc: '治疗伤病' },
+    { id: 'cloth_wood_1', name: '保暖布料', icon: '🧶', give: { cloth: 1 }, need: { wood: 6 }, desc: '抵御严寒' },
+    { id: 'cloth_wood_2', name: '保暖布料', icon: '🧶', give: { cloth: 2 }, need: { wood: 11 }, desc: '抵御严寒' },
+    { id: 'cloth_hide_1', name: '保暖布料', icon: '🧶', give: { cloth: 1 }, need: { hide: 3 }, desc: '抵御严寒' },
+    { id: 'cloth_hide_2', name: '保暖布料', icon: '🧶', give: { cloth: 3 }, need: { hide: 8 }, desc: '抵御严寒' },
+    { id: 'cloth_tools_1', name: '保暖布料', icon: '🧶', give: { cloth: 1 }, need: { tools: 1 }, desc: '抵御严寒' },
+    { id: 'cloth_tools_2', name: '保暖布料', icon: '🧶', give: { cloth: 2 }, need: { tools: 1, hide: 2 }, desc: '抵御严寒' },
+    { id: 'cloth_mix_1', name: '保暖布料', icon: '🧶', give: { cloth: 1 }, need: { wood: 3, hide: 1 }, desc: '抵御严寒' },
+    { id: 'cloth_mix_2', name: '保暖布料', icon: '🧶', give: { cloth: 2 }, need: { wood: 5, tools: 1 }, desc: '抵御严寒' },
+    { id: 'bundle_1', name: '紧急补给包', icon: '🎁', give: { medicine: 1, cloth: 1 }, need: { wood: 10, hide: 3 }, desc: '药品+布料 各1份' },
+    { id: 'bundle_2', name: '豪华补给包', icon: '🎁', give: { medicine: 2, cloth: 2 }, need: { tools: 2, hide: 5 }, desc: '药品+布料 各2份' }
   ]
 
   let dayNightTimer = null
@@ -135,7 +142,7 @@ export function useGame() {
     traderPresent.value = true
     traderGoods.value = generateTraderGoods()
     traderLeaveDay.value = dayCount.value + TRADER_STAY_DAYS
-    addLog('🧑‍🌾 流动商人来访！他带来了稀缺物资，快去看看吧！', 'success')
+    addLog('🧑‍🌾 流动商人来访！他带来了稀缺的药品和保暖布料，这可是有钱也买不到的好东西！', 'success')
   }
 
   function checkTraderVisit() {
@@ -145,7 +152,7 @@ export function useGame() {
     if (traderPresent.value && dayCount.value >= traderLeaveDay.value) {
       traderPresent.value = false
       traderGoods.value = []
-      addLog('商人离开了营地。', 'info')
+      addLog('商人带着剩下的稀缺物资离开了营地。下次再来碰碰运气吧！', 'info')
     }
   }
 
@@ -156,6 +163,17 @@ export function useGame() {
       if (!res || res.value < amount) return false
     }
     return true
+  }
+
+  const RESOURCE_NAMES = {
+    wood: '🪵木头',
+    food: '🍖食物',
+    hide: '🦊兽皮',
+    tools: '🔪工具',
+    medicine: '💊药品',
+    cloth: '🧶布料',
+    heat: '🔥热量',
+    temperature: '🌡️体温'
   }
 
   function executeTrade(offerId) {
@@ -169,7 +187,7 @@ export function useGame() {
     for (const [resource, amount] of Object.entries(offer.need)) {
       const res = resourceMap[resource]
       if (!res || res.value < amount) {
-        addLog(`资源不足：缺少 ${resource}`, 'warning')
+        addLog(`资源不足：缺少 ${RESOURCE_NAMES[resource] || resource}`, 'warning')
         return false
       }
     }
@@ -190,9 +208,13 @@ export function useGame() {
       }
     }
 
-    const needStr = Object.entries(offer.need).map(([k, v]) => `${v} ${k}`).join(' + ')
-    const giveStr = Object.entries(offer.give).map(([k, v]) => `${v} ${k}`).join(' + ')
-    addLog(`交易成功：用 ${needStr} 换取 ${giveStr}`, 'success')
+    const needStr = Object.entries(offer.need)
+      .map(([k, v]) => `${v} ${RESOURCE_NAMES[k] || k}`)
+      .join(' + ')
+    const giveStr = Object.entries(offer.give)
+      .map(([k, v]) => `${v} ${RESOURCE_NAMES[k] || k}`)
+      .join(' + ')
+    addLog(`✨ 交易成功：用 ${needStr} 换取稀缺物资 ${giveStr}`, 'success')
 
     traderGoods.value = traderGoods.value.filter(o => o.id !== offerId)
     return true

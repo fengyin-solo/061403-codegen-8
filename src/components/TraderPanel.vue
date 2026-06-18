@@ -5,10 +5,10 @@
       <span class="trader-timer">停留至第 {{ traderLeaveDay }} 天</span>
     </div>
     <div class="trader-intro">
-      <span>"雪地之中，物资珍贵。用你富余的东西换些好货吧！"</span>
+      <span>"嘿！我这有稀缺的药品和保暖布料，可是冒着暴风雪从南方运来的！用你的木头、兽皮或工具来换吧！"</span>
     </div>
     <div v-if="traderGoods.length === 0" class="trader-empty">
-      <span>商人的货物已全部售罄！</span>
+      <span>稀缺的药品和布料已全部被换走了！</span>
     </div>
     <div v-else class="goods-grid">
       <div 
