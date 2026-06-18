@@ -26,6 +26,16 @@
         />
       </div>
 
+      <div v-if="traderPresent" class="trader-section">
+        <TraderPanel
+          :traderPresent="traderPresent"
+          :traderGoods="traderGoods"
+          :traderLeaveDay="traderLeaveDay"
+          :canTradeItem="canTrade"
+          @trade="handleTrade"
+        />
+      </div>
+
       <div class="middle-section">
         <div class="left-panel">
           <Thermometer 
@@ -38,6 +48,8 @@
             :food="food"
             :hide="hide"
             :tools="tools"
+            :medicine="medicine"
+            :cloth="cloth"
           />
         </div>
 
@@ -104,6 +116,7 @@ import ActionPanel from './components/ActionPanel.vue'
 import LogPanel from './components/LogPanel.vue'
 import SaveManager from './components/SaveManager.vue'
 import GameOver from './components/GameOver.vue'
+import TraderPanel from './components/TraderPanel.vue'
 
 const {
   temperature,
@@ -112,6 +125,8 @@ const {
   food,
   hide,
   tools,
+  medicine,
+  cloth,
   isDay,
   isNight,
   dayCount,
@@ -122,6 +137,11 @@ const {
   isDanger,
   canMakeFire,
   huntSuccessRate,
+  traderPresent,
+  traderGoods,
+  traderLeaveDay,
+  canTrade,
+  executeTrade,
   chopWood,
   hunt,
   makeTools,
@@ -223,6 +243,15 @@ function handleRestart() {
 }
 
 function showSaveManager() {
+}
+
+function handleTrade(offerId) {
+  const success = executeTrade(offerId)
+  if (success) {
+    playSuccess()
+  } else {
+    playWarning()
+  }
 }
 
 watch(isBlizzard, (newVal) => {
@@ -333,6 +362,24 @@ watch(isDanger, (newVal) => {
 .top-section {
   display: flex;
   justify-content: center;
+}
+
+.trader-section {
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  animation: traderSlideIn 0.5s ease;
+}
+
+@keyframes traderSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .middle-section {

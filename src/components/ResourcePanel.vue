@@ -40,6 +40,20 @@
           <span class="resource-value-large">{{ tools }}</span>
         </div>
       </div>
+      <div class="resource-item rare">
+        <span class="resource-icon">💊</span>
+        <div class="resource-info">
+          <span class="resource-name">药品</span>
+          <span class="resource-value-large">{{ medicine }}</span>
+        </div>
+      </div>
+      <div class="resource-item rare">
+        <span class="resource-icon">🧶</span>
+        <div class="resource-info">
+          <span class="resource-name">布料</span>
+          <span class="resource-value-large">{{ cloth }}</span>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -50,7 +64,9 @@ const props = defineProps({
   wood: { type: Number, default: 0 },
   food: { type: Number, default: 0 },
   hide: { type: Number, default: 0 },
-  tools: { type: Number, default: 0 }
+  tools: { type: Number, default: 0 },
+  medicine: { type: Number, default: 0 },
+  cloth: { type: Number, default: 0 }
 })
 
 function getHeatColor() {
@@ -96,6 +112,20 @@ function getHeatColor() {
 .resource-item:hover {
   transform: translateX(5px);
   background: rgba(0, 0, 0, 0.3);
+}
+
+.resource-item.rare {
+  background: linear-gradient(90deg, rgba(218, 165, 32, 0.15), rgba(0, 0, 0, 0.2));
+  border: 1px solid rgba(218, 165, 32, 0.3);
+}
+
+.resource-item.rare:hover {
+  background: linear-gradient(90deg, rgba(218, 165, 32, 0.25), rgba(0, 0, 0, 0.3));
+  border-color: rgba(218, 165, 32, 0.5);
+}
+
+.resource-item.rare .resource-name {
+  color: #ffd700;
 }
 
 .resource-icon {

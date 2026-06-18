@@ -7,17 +7,38 @@ export function useGame() {
   const food = ref(5)
   const hide = ref(0)
   const tools = ref(0)
+  const medicine = ref(0)
+  const cloth = ref(0)
   const isDay = ref(true)
   const dayCount = ref(1)
   const isBlizzard = ref(false)
   const gameOver = ref(false)
   const gameOverReason = ref('')
   const actionLog = ref([])
+  const traderPresent = ref(false)
+  const traderGoods = ref([])
+  const traderLeaveDay = ref(0)
 
   const DAY_DURATION = 30000
   const NIGHT_DURATION = 20000
   const HEAT_CONSUMPTION_RATE = 2
   const BLIZZARD_CHANCE = 0.15
+  const TRADER_VISIT_INTERVAL = 3
+  const TRADER_STAY_DAYS = 2
+
+  const TRADER_OFFERS = [
+    { id: 'medicine_wood', name: '药品', icon: '💊', give: { medicine: 1 }, need: { wood: 8 }, desc: '治疗伤病' },
+    { id: 'medicine_hide', name: '药品', icon: '💊', give: { medicine: 1 }, need: { hide: 4 }, desc: '治疗伤病' },
+    { id: 'medicine_tools', name: '药品', icon: '💊', give: { medicine: 2 }, need: { tools: 1 }, desc: '治疗伤病' },
+    { id: 'cloth_wood', name: '保暖布料', icon: '🧶', give: { cloth: 1 }, need: { wood: 6 }, desc: '抵御严寒' },
+    { id: 'cloth_hide', name: '保暖布料', icon: '🧶', give: { cloth: 2 }, need: { hide: 3 }, desc: '抵御严寒' },
+    { id: 'cloth_tools', name: '保暖布料', icon: '🧶', give: { cloth: 1 }, need: { tools: 1 }, desc: '抵御严寒' },
+    { id: 'food_wood', name: '食物', icon: '🍖', give: { food: 5 }, need: { wood: 10 }, desc: '补充能量' },
+    { id: 'food_hide', name: '食物', icon: '🍖', give: { food: 3 }, need: { hide: 2 }, desc: '补充能量' },
+    { id: 'tools_wood', name: '工具', icon: '🔪', give: { tools: 1 }, need: { wood: 5 }, desc: '提高狩猎效率' },
+    { id: 'heat_wood', name: '火种', icon: '🔥', give: { heat: 40 }, need: { wood: 5 }, desc: '快速增加热量' },
+    { id: 'heat_hide', name: '火种', icon: '🔥', give: { heat: 60 }, need: { hide: 3 }, desc: '快速增加热量' }
+  ]
 
   let dayNightTimer = null
   let nightConsumptionTimer = null
@@ -88,6 +109,7 @@ export function useGame() {
       clearInterval(nightConsumptionTimer)
       nightConsumptionTimer = null
     }
+    checkTraderVisit()
   }
 
   function toggleDayNight() {
@@ -102,6 +124,78 @@ export function useGame() {
   function triggerBlizzard() {
     isBlizzard.value = true
     addLog('⚠️ 暴风雪来袭！所有消耗加倍！', 'danger')
+  }
+
+  function generateTraderGoods() {
+    const shuffled = [...TRADER_OFFERS].sort(() => Math.random() - 0.5)
+    return shuffled.slice(0, 4 + Math.floor(Math.random() * 3))
+  }
+
+  function triggerTraderVisit() {
+    traderPresent.value = true
+    traderGoods.value = generateTraderGoods()
+    traderLeaveDay.value = dayCount.value + TRADER_STAY_DAYS
+    addLog('🧑‍🌾 流动商人来访！他带来了稀缺物资，快去看看吧！', 'success')
+  }
+
+  function checkTraderVisit() {
+    if (!traderPresent.value && dayCount.value > 1 && dayCount.value % TRADER_VISIT_INTERVAL === 1) {
+      triggerTraderVisit()
+    }
+    if (traderPresent.value && dayCount.value >= traderLeaveDay.value) {
+      traderPresent.value = false
+      traderGoods.value = []
+      addLog('商人离开了营地。', 'info')
+    }
+  }
+
+  function canTrade(offer) {
+    const resourceMap = { wood, food, hide, tools, medicine, cloth, heat }
+    for (const [resource, amount] of Object.entries(offer.need)) {
+      const res = resourceMap[resource]
+      if (!res || res.value < amount) return false
+    }
+    return true
+  }
+
+  function executeTrade(offerId) {
+    const offer = traderGoods.value.find(o => o.id === offerId)
+    if (!offer) {
+      addLog('交易不存在！', 'warning')
+      return false
+    }
+
+    const resourceMap = { wood, food, hide, tools, medicine, cloth, heat }
+    for (const [resource, amount] of Object.entries(offer.need)) {
+      const res = resourceMap[resource]
+      if (!res || res.value < amount) {
+        addLog(`资源不足：缺少 ${resource}`, 'warning')
+        return false
+      }
+    }
+
+    for (const [resource, amount] of Object.entries(offer.need)) {
+      const res = resourceMap[resource]
+      res.value -= amount
+    }
+
+    for (const [resource, amount] of Object.entries(offer.give)) {
+      const res = resourceMap[resource]
+      if (res) {
+        if (resource === 'heat' || resource === 'temperature') {
+          res.value = Math.min(100, res.value + amount)
+        } else {
+          res.value += amount
+        }
+      }
+    }
+
+    const needStr = Object.entries(offer.need).map(([k, v]) => `${v} ${k}`).join(' + ')
+    const giveStr = Object.entries(offer.give).map(([k, v]) => `${v} ${k}`).join(' + ')
+    addLog(`交易成功：用 ${needStr} 换取 ${giveStr}`, 'success')
+
+    traderGoods.value = traderGoods.value.filter(o => o.id !== offerId)
+    return true
   }
 
   function chopWood() {
@@ -227,9 +321,14 @@ export function useGame() {
       food: food.value,
       hide: hide.value,
       tools: tools.value,
+      medicine: medicine.value,
+      cloth: cloth.value,
       isDay: isDay.value,
       dayCount: dayCount.value,
       isBlizzard: isBlizzard.value,
+      traderPresent: traderPresent.value,
+      traderGoods: traderGoods.value,
+      traderLeaveDay: traderLeaveDay.value,
       savedAt: Date.now()
     }
     localStorage.setItem(`snowSurvival_${slot}`, JSON.stringify(gameState))
@@ -251,9 +350,14 @@ export function useGame() {
       food.value = gameState.food
       hide.value = gameState.hide
       tools.value = gameState.tools
+      medicine.value = gameState.medicine || 0
+      cloth.value = gameState.cloth || 0
       isDay.value = gameState.isDay
       dayCount.value = gameState.dayCount
       isBlizzard.value = gameState.isBlizzard
+      traderPresent.value = gameState.traderPresent || false
+      traderGoods.value = gameState.traderGoods || []
+      traderLeaveDay.value = gameState.traderLeaveDay || 0
       gameOver.value = false
       gameOverReason.value = ''
       actionLog.value = []
@@ -304,9 +408,14 @@ export function useGame() {
     food.value = 5
     hide.value = 0
     tools.value = 0
+    medicine.value = 0
+    cloth.value = 0
     isDay.value = true
     dayCount.value = 1
     isBlizzard.value = false
+    traderPresent.value = false
+    traderGoods.value = []
+    traderLeaveDay.value = 0
     gameOver.value = false
     gameOverReason.value = ''
     actionLog.value = []
@@ -333,6 +442,8 @@ export function useGame() {
     food,
     hide,
     tools,
+    medicine,
+    cloth,
     isDay,
     isNight,
     dayCount,
@@ -344,6 +455,11 @@ export function useGame() {
     canMakeFire,
     canHunt,
     huntSuccessRate,
+    traderPresent,
+    traderGoods,
+    traderLeaveDay,
+    canTrade,
+    executeTrade,
     chopWood,
     hunt,
     makeTools,
